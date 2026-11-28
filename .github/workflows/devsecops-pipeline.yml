@@ -1,0 +1,51 @@
+name: DevSecOps Pipeline Security Analyzer
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  security-analysis:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 1. Secret Scanning (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 2. Dependency & Code Vulnerability Scan (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          scan-type: 'fs'
+          scan-ref: './app'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+          format: 'table'
+
+      - name: 3. Terraform IaC Security Scan (Trivy Config)
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          scan-type: 'config'
+          scan-ref: './terraform'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+          format: 'table'
+
+      - name: 4. Generate Dataset Security Insights
+        run: |
+          pip install pandas openpyxl
+          python scripts/analyze_dataset.py > security_insights_report.txt
+          cat security_insights_report.txt
+
+      - name: 5. Upload Security Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: devsecops-security-report
+          path: security_insights_report.txt
