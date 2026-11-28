@@ -21,7 +21,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 2. Dependency & Code Vulnerability Scan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.36.0
         continue-on-error: true
         with:
           scan-type: 'fs'
@@ -30,7 +30,7 @@ jobs:
           format: 'table'
 
       - name: 3. Terraform IaC Security Scan (Trivy Config)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.36.0
         continue-on-error: true
         with:
           scan-type: 'config'
